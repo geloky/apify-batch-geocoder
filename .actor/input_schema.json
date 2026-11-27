@@ -1,0 +1,27 @@
+{
+    "title": "Geloky Batch Geocoder",
+    "description": "Paste a list of addresses to get their latitude and longitude. To find the address at each point, paste the points under Points.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "addresses": {
+            "title": "Addresses",
+            "type": "array",
+            "description": "One address per line, anywhere in the world: a street address, a place or a postal code. Each gets its latitude and longitude.",
+            "editor": "stringList",
+            "prefill": ["350 5th Ave, New York, NY 10118", "10 Downing Street, London"]
+        },
+        "points": {
+            "title": "Points",
+            "type": "array",
+            "description": "One point per line, written latitude,longitude, like 40.74838,-73.98485. Each gets the address found there.",
+            "editor": "stringList"
+        },
+        "extraColumns": {
+            "title": "Extra columns",
+            "type": "boolean",
+            "description": "Add each place's time zone and, in the US, its county, census tract, block group and congressional district. Each address or point then counts as 2 lookups.",
+            "default": false
+        }
+    }
+}

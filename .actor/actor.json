@@ -1,0 +1,13 @@
+{
+    "actorSpecification": 1,
+    "name": "batch-geocoder",
+    "title": "Geloky Batch Geocoder",
+    "description": "Turn lists of addresses into latitude and longitude, anywhere in the world. Points get the address found there. Optional extra columns: time zone, and in the US county, census tract, block group and congressional district.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "./Dockerfile"
+}

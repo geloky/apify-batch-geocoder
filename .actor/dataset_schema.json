@@ -1,0 +1,34 @@
+{
+    "actorSpecification": 1,
+    "fields": {},
+    "views": {
+        "overview": {
+            "title": "Results",
+            "transformation": {
+                "fields": ["input", "found", "address", "latitude", "longitude", "match_level", "type", "distance", "plus_code", "timezone", "utc_offset", "county", "county_fips", "tract", "block_group", "district", "error"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" },
+                    "match_level": { "label": "Match level", "format": "text" },
+                    "type": { "label": "Type (points)", "format": "text" },
+                    "distance": { "label": "Distance, m (points)", "format": "number" },
+                    "plus_code": { "label": "Plus code", "format": "text" },
+                    "timezone": { "label": "Time zone", "format": "text" },
+                    "utc_offset": { "label": "UTC offset", "format": "text" },
+                    "county": { "label": "County", "format": "text" },
+                    "county_fips": { "label": "County FIPS", "format": "text" },
+                    "tract": { "label": "Census tract", "format": "text" },
+                    "block_group": { "label": "Block group", "format": "text" },
+                    "district": { "label": "Congressional district", "format": "text" },
+                    "error": { "label": "Error", "format": "text" }
+                }
+            }
+        }
+    }
+}

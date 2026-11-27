@@ -1,0 +1,82 @@
+# Geloky Batch Geocoder
+
+Turn a list of addresses into latitude and longitude, anywhere in the world. Paste the addresses, run the Actor, and
+download the results as a spreadsheet, CSV or JSON.
+
+It also finds the address at a point: paste points as latitude,longitude under **Points**, and each gets the address
+found there.
+
+Made by [Geloky](https://geloky.com), the batch geocoder for spreadsheets.
+
+## What you get
+
+For each address:
+
+- `address`: the address found, written out in full
+- `latitude` and `longitude`
+- `found`: `false` when nothing was found, with the other fields empty
+
+For each point, the `address` found there, its `type` (address, street, area or place), its `distance` in meters
+from the point, and the point's `plus_code`.
+
+Turn on **Extra columns** to add:
+
+- the `timezone`, `utc_offset` and `dst` (whether it uses daylight saving time), anywhere in the world
+- in the US: the `county` and `county_fips`, the census `tract` and `block_group`, and the congressional `district`
+- the `match_level` of each address
+
+## Input
+
+```json
+{
+    "addresses": ["350 5th Ave, New York, NY 10118", "10 Downing Street, London"],
+    "points": ["40.74838,-73.98485"],
+    "extraColumns": true
+}
+```
+
+## Output
+
+One row per line of the input, in the dataset:
+
+```json
+{
+    "input": "350 5th Ave, New York, NY 10118",
+    "kind": "address",
+    "found": true,
+    "address": "350 5th Ave, New York, New York, 10118",
+    "latitude": 40.748377,
+    "longitude": -73.984854,
+    "match_level": "building",
+    "timezone": "America/New_York",
+    "utc_offset": "-05:00",
+    "dst": "yes",
+    "county": "New York County",
+    "county_fips": "36061",
+    "tract": "36061007600",
+    "block_group": "360610076001",
+    "district": "NY-12"
+}
+```
+
+## Price
+
+**$1.25 per 1,000 lookups.** Each address or point is one lookup; with Extra columns it counts two. A line under
+Points that isn't latitude,longitude is skipped and costs nothing.
+
+Set a maximum cost per run in Apify, and the run stops before it. On Apify's free plan, a run looks up the first 100
+addresses or points.
+
+## Tips
+
+- Write each address on one line, with the city and country when you have them: `10 Downing Street, London` finds
+  more than `10 Downing Street`.
+- Points are latitude first: `40.74838,-73.98485`.
+- AI agents can run this Actor as a tool through Apify's MCP server.
+
+## More from Geloky
+
+- Upload a whole Excel or CSV file at [geloky.com/geocoding](https://geloky.com/geocoding/) and see the results on a
+  map. With the free plan, 100 rows a day are free.
+- The Geloky API and MCP server for your own code and AI assistants: [geloky.com/help-api](https://geloky.com/help-api).
+- Questions or a problem: [hello@geloky.com](mailto:hello@geloky.com).
