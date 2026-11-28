@@ -5,12 +5,13 @@
         "overview": {
             "title": "Results",
             "transformation": {
-                "fields": ["input", "found", "address", "latitude", "longitude", "match_level", "type", "distance", "plus_code", "timezone", "utc_offset", "county", "county_fips", "tract", "block_group", "district", "error"]
+                "fields": ["input", "kind", "found", "address", "latitude", "longitude", "match_level", "type", "distance", "plus_code", "timezone", "utc_offset", "dst", "county", "county_fips", "tract", "block_group", "district", "error"]
             },
             "display": {
                 "component": "table",
                 "properties": {
                     "input": { "label": "Input", "format": "text" },
+                    "kind": { "label": "Kind", "format": "text" },
                     "found": { "label": "Found", "format": "boolean" },
                     "address": { "label": "Address", "format": "text" },
                     "latitude": { "label": "Latitude", "format": "number" },
@@ -21,6 +22,7 @@
                     "plus_code": { "label": "Plus code", "format": "text" },
                     "timezone": { "label": "Time zone", "format": "text" },
                     "utc_offset": { "label": "UTC offset", "format": "text" },
+                    "dst": { "label": "Daylight saving time", "format": "text" },
                     "county": { "label": "County", "format": "text" },
                     "county_fips": { "label": "County FIPS", "format": "text" },
                     "tract": { "label": "Census tract", "format": "text" },

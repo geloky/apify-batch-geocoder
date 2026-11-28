@@ -1,0 +1,13 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Geloky Batch Geocoder results",
+    "description": "One row for each line of the input, in the order given.",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "Results",
+            "description": "An address gets its latitude and longitude. A point gets the address found there. With extra columns, rows also get the time zone, and in the US the county, census tract, block group and congressional district.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+        }
+    }
+}
