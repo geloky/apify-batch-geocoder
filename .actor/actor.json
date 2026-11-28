@@ -5,6 +5,8 @@
     "description": "Turn lists of addresses into latitude and longitude, anywhere in the world. Points get the address found there. Optional extra columns: time zone, and in the US county, census tract, block group and congressional district.",
     "version": "1.0",
     "buildTag": "latest",
+    "minMemoryMbytes": 256,
+    "maxMemoryMbytes": 1024,
     "input": "./input_schema.json",
     "storages": {
         "dataset": "./dataset_schema.json"
