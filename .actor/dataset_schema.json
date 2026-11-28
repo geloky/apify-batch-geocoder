@@ -31,6 +31,100 @@
                     "error": { "label": "Error", "format": "text" }
                 }
             }
+        },
+        "coordinates": {
+            "title": "Coordinates",
+            "transformation": {
+                "fields": ["input", "found", "address", "latitude", "longitude"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" }
+                }
+            }
+        },
+        "addresses_at_points": {
+            "title": "Addresses at points",
+            "transformation": {
+                "fields": ["input", "found", "address", "type", "distance", "plus_code", "latitude", "longitude", "error"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Point", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "type": { "label": "Type", "format": "text" },
+                    "distance": { "label": "Distance, m", "format": "number" },
+                    "plus_code": { "label": "Plus code", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" },
+                    "error": { "label": "Error", "format": "text" }
+                }
+            }
+        },
+        "county_and_census_tract": {
+            "title": "County and census tract",
+            "transformation": {
+                "fields": ["input", "found", "address", "latitude", "longitude", "county", "county_fips", "tract", "block_group", "district"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" },
+                    "county": { "label": "County", "format": "text" },
+                    "county_fips": { "label": "County FIPS", "format": "text" },
+                    "tract": { "label": "Census tract", "format": "text" },
+                    "block_group": { "label": "Block group", "format": "text" },
+                    "district": { "label": "Congressional district", "format": "text" }
+                }
+            }
+        },
+        "congressional_district": {
+            "title": "Congressional district",
+            "transformation": {
+                "fields": ["input", "found", "address", "district", "county", "latitude", "longitude"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "district": { "label": "Congressional district", "format": "text" },
+                    "county": { "label": "County", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" }
+                }
+            }
+        },
+        "time_zone": {
+            "title": "Time zone",
+            "transformation": {
+                "fields": ["input", "found", "address", "timezone", "utc_offset", "dst", "latitude", "longitude"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "timezone": { "label": "Time zone", "format": "text" },
+                    "utc_offset": { "label": "UTC offset", "format": "text" },
+                    "dst": { "label": "Daylight saving time", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" }
+                }
+            }
         }
     }
 }
