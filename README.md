@@ -61,8 +61,8 @@ One row per line of the input, in the dataset:
 
 ## Price
 
-**$1.25 per 1,000 lookups.** Each address or point is one lookup; with Extra columns it counts two. A line under
-Points that isn't latitude,longitude is skipped and costs nothing.
+**$1.25 per 1,000 lookups**, and $0.00005 each time a run starts. Each address or point is one lookup; with Extra
+columns it counts two. A line under Points that isn't latitude,longitude is skipped and costs nothing.
 
 Set a maximum cost per run in Apify, and the run stops before it. On Apify's free plan, a run looks up the first 100
 addresses or points.
