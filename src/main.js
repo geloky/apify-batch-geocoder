@@ -26,8 +26,9 @@ try {
     await Actor.setStatusMessage(result.stopped || `Done: ${result.rows} rows, ${result.lookups} lookups.`, { isStatusMessageTerminal: true });
     await Actor.exit();
 } catch (error) {
-    if (error instanceof GelokyError) {
-        await Actor.fail(error.message);
+    if (!(error instanceof GelokyError)) {
+        throw error;
     }
-    throw error;
+    // a problem the Actor explains: its own words as the run's status, not Apify's "uncaught exception"
+    await Actor.fail(error.message);
 }
