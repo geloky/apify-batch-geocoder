@@ -79,4 +79,8 @@ addresses or points.
 - Upload a whole Excel or CSV file at [geloky.com/geocoding](https://geloky.com/geocoding/) and see the results on a
   map. With the free plan, 100 rows a day are free.
 - The Geloky API and MCP server for your own code and AI assistants: [geloky.com/help-api](https://geloky.com/help-api).
+- Geloky's other Actors: [Distance Calculator](https://apify.com/geloky/distance-calculator),
+  [Distance Matrix](https://apify.com/geloky/distance-matrix),
+  [Nearest Location Finder](https://apify.com/geloky/nearest-location-finder) and
+  [ZIP Codes Within Radius](https://apify.com/geloky/zip-codes-within-radius).
 - Questions or a problem: [hello@geloky.com](mailto:hello@geloky.com).
