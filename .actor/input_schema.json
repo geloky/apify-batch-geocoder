@@ -22,6 +22,12 @@
             "type": "boolean",
             "description": "Add each place's time zone and, in the US, its county, census tract, block group and congressional district. Each address or point then counts as 2 lookups.",
             "default": false
+        },
+        "cleanAddresses": {
+            "title": "Clean addresses",
+            "type": "boolean",
+            "description": "Return each address in one spelling too: split into street, unit, city, state, ZIP code and country, with the ZIP code filled in when missing and corrected when wrong, ZIP+4 in the US, a status (OK, Check or Not found), notes on what changed, and duplicate_of for repeats however they were typed. Cleaning from map data, not USPS CASS certification. Each address then counts as 2 lookups, 3 with extra columns too; placeholders such as n/a count nothing. Points are not cleaned.",
+            "default": false
         }
     }
 }

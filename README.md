@@ -4,7 +4,8 @@ Turn a list of addresses into latitude and longitude, anywhere in the world. Pas
 download the results as a spreadsheet, CSV or JSON.
 
 It also finds the address at a point: paste points as latitude,longitude under **Points**, and each gets the address
-found there.
+found there. And it cleans a messy address list: turn on **Clean addresses**, and each address comes back in one
+spelling, split into street, city, state, ZIP code and country, with its repeats marked.
 
 Made by [Geloky](https://geloky.com), the batch geocoder for spreadsheets.
 
@@ -25,6 +26,19 @@ Turn on **Extra columns** to add:
 - in the US: the `county` and `county_fips`, the census `tract` and `block_group`, and the congressional `district`
 - the `match_level` of each address
 
+Turn on **Clean addresses** to get each address in one spelling too, anywhere in the world:
+
+- `clean_address`: the whole address on one line, in the country's usual order
+- `street`, `unit` (apartment, suite or floor), `city`, `state` (two letters in the US, Canada, Australia and Brazil),
+  `zip` (filled in when missing, corrected when wrong), `zip4` (US buildings), `country` and `country_code`
+- `status`: `OK`; `Check` when two places fit, only the street or the town was found, it matched a place name or the
+  city changed; `Not found`
+- `notes`: what changed, such as `ZIP code was 60607` or `City was san fransisco; ZIP code added`
+- `duplicate_of`: for an address the run already had, however it was typed, that earlier address as you wrote it
+
+It is cleaning and standardization from map data, not USPS CASS certification: it can't promise delivery or postal
+discounts. Points aren't cleaned.
+
 ## Input
 
 ```json
@@ -32,6 +46,15 @@ Turn on **Extra columns** to add:
     "addresses": ["350 5th Ave, New York, NY 10118", "10 Downing Street, London"],
     "points": ["40.74838,-73.98485"],
     "extraColumns": true
+}
+```
+
+With Clean addresses:
+
+```json
+{
+    "addresses": ["233 s wacker dr chicago il 60607", "n/a", "233 South Wacker Drive, Chicago"],
+    "cleanAddresses": true
 }
 ```
 
@@ -59,10 +82,39 @@ One row per line of the input, in the dataset:
 }
 ```
 
+And with Clean addresses, the third line above, a repeat of the first:
+
+```json
+{
+    "input": "233 South Wacker Drive, Chicago",
+    "kind": "address",
+    "found": true,
+    "address": "233 S Wacker Dr, Chicago, Illinois, 60606",
+    "latitude": 41.878665905389,
+    "longitude": -87.635874109173,
+    "clean_address": "233 S Wacker Dr, Chicago, IL 60606",
+    "street": "233 S Wacker Dr",
+    "unit": null,
+    "city": "Chicago",
+    "state": "IL",
+    "zip": "60606",
+    "zip4": "60606-7147",
+    "country": "United States",
+    "country_code": "US",
+    "status": "OK",
+    "notes": "State added; ZIP code added",
+    "duplicate_of": "233 s wacker dr chicago il 60607"
+}
+```
+
+The dataset's **Clean addresses** view shows just these columns.
+
 ## Price
 
 **$1.25 per 1,000 lookups**, and $0.00005 each time a run starts. Each address or point is one lookup; with Extra
-columns it counts two. A line under Points that isn't latitude,longitude is skipped and costs nothing.
+columns it counts two. With Clean addresses an address counts two too, $2.50 per 1,000 addresses, and three with
+Extra columns as well; empty lines and placeholders such as n/a count nothing. A line under Points that isn't
+latitude,longitude is skipped and costs nothing.
 
 Set a maximum cost per run in Apify, and the run stops before it. On Apify's free plan, a run looks up the first 100
 addresses or points.
@@ -77,7 +129,8 @@ addresses or points.
 ## More from Geloky
 
 - Upload a whole Excel or CSV file at [geloky.com/geocoding](https://geloky.com/geocoding/) and see the results on a
-  map. With the free plan, 100 rows a day are free.
+  map, or clean a whole file at [geloky.com/geocoding/address-cleaning](https://geloky.com/geocoding/address-cleaning).
+  With the free plan, 100 rows a day are free.
 - The Geloky API and MCP server for your own code and AI assistants: [geloky.com/help-api](https://geloky.com/help-api).
 - Geloky's other Actors: [Distance Calculator](https://apify.com/geloky/distance-calculator),
   [Distance Matrix](https://apify.com/geloky/distance-matrix),

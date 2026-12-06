@@ -1,7 +1,7 @@
 {
     "name": "geloky-batch-geocoder",
     "version": "1.0.0",
-    "description": "Geloky's Actor for the Apify Store: batch geocoding and reverse geocoding with optional extra columns.",
+    "description": "Geloky's Actor for the Apify Store: batch geocoding and reverse geocoding with optional extra columns and address cleaning.",
     "type": "module",
     "main": "src/main.js",
     "engines": {

@@ -11,8 +11,10 @@ export const MAX_LIST_CHARS = 6000;
 export const MAX_ITEM_CHARS = 500;
 /** items one run looks up for a user on Apify's free plan, as Geloky's own free plan */
 export const FREE_PLAN_LIMIT = 100;
-/** the pay-per-event event: one address or point looked up, two with extra columns */
+/** the pay-per-event event: one address or point looked up, one more with extra columns, one more for an address cleaned */
 export const EVENT = 'lookup';
+/** what Clean addresses adds to an address (growth plan #18, B1), as the API gives it */
+export const CLEAN_FIELDS = ['clean_address', 'street', 'unit', 'city', 'state', 'zip', 'zip4', 'country', 'country_code', 'status', 'notes'];
 
 const POINT = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
 
@@ -66,12 +68,13 @@ export class GelokyError extends Error {}
  * @param {'address'|'point'} o.kind addresses to geocode, or points to reverse geocode
  * @param {string[]} o.items at most BATCH_LIMIT
  * @param {boolean} o.extraColumns time zone, and in the US county, census tract, block group and district
+ * @param {boolean} [o.clean] addresses cleaned too (points never are)
  * @param {string} o.secret the Actor's GELOKY_APIFY_SECRET
  * @returns {Promise<{answers: object[], lookups: number}>} one answer per item, in order, and what was counted
  */
-export async function lookUp({ kind, items, extraColumns, secret, fetchImpl = fetch, base = API_BASE, sleep = wait, tries = 4 }) {
+export async function lookUp({ kind, items, extraColumns, clean = false, secret, fetchImpl = fetch, base = API_BASE, sleep = wait, tries = 4 }) {
     const [endpoint, param] = kind === 'point' ? ['reverse-geocode-batch', 'coordinates'] : ['geocode-batch', 'addresses'];
-    const url = `${base}/${endpoint}?${param}=${encodeURIComponent(JSON.stringify(items))}&format=geloky${extraColumns ? '&fields=all' : ''}`;
+    const url = `${base}/${endpoint}?${param}=${encodeURIComponent(JSON.stringify(items))}&format=geloky${extraColumns ? '&fields=all' : ''}${clean && kind === 'address' ? '&clean=1' : ''}`;
     let problem = '';
     for (let attempt = 1; attempt <= tries; attempt++) {
         let response;
@@ -116,15 +119,44 @@ export function toRow(kind, input, answer) {
             row[key] = null;
         }
     }
+    for (const key of CLEAN_FIELDS) {
+        if (key in row && blank(row[key])) {
+            row[key] = null;
+        }
+    }
     row.found = row.latitude !== null && row.longitude !== null;
     return row;
+}
+
+/**
+ * Clean addresses: marks each repeat with the input of the address it repeats, however it was typed, across the
+ * whole run. The API looks 100 addresses up a call and gives the Actor the key repeats share (dup_key), which stays
+ * out of the dataset; a key of '' or 'r:' never repeats.
+ *
+ * @param {object[]} rows toRow()'s rows of one call, changed in place
+ * @param {Map<string, string>} seen each key's first input so far
+ */
+export function markRepeats(rows, seen) {
+    for (const row of rows) {
+        const key = typeof row.dup_key === 'string' ? row.dup_key : '';
+        delete row.dup_key;
+        row.duplicate_of = null;
+        if (key === '' || key === 'r:') {
+            continue;
+        }
+        if (seen.has(key)) {
+            row.duplicate_of = seen.get(key);
+        } else {
+            seen.set(key, row.input);
+        }
+    }
 }
 
 /**
  * The whole run.
  *
  * @param {object} o
- * @param {object} o.input the Actor's input: addresses, points, extraColumns
+ * @param {object} o.input the Actor's input: addresses, points, extraColumns, cleanAddresses
  * @param {string} o.secret GELOKY_APIFY_SECRET
  * @param {boolean} o.freePlan the user is on Apify's free plan
  * @param {(count: number) => Promise<{eventChargeLimitReached: boolean}>} o.charge charges `count` lookups
@@ -135,7 +167,10 @@ export function toRow(kind, input, answer) {
  */
 export async function run({ input, secret, freePlan, charge, chargeableLookups, pushData, log, fetchImpl = fetch, base = API_BASE, sleep = wait }) {
     const extraColumns = Boolean(input && input.extraColumns);
-    const perItem = extraColumns ? 2 : 1;
+    const clean = Boolean(input && input.cleanAddresses);
+    // the most an item can count: a placeholder cleaned counts nothing, so this never lets a run pass its limit
+    const perItem = (kind) => 1 + (extraColumns ? 1 : 0) + (clean && kind === 'address' ? 1 : 0);
+    const seen = new Map();
     let work = [
         ...cleanList(input && input.addresses).map((line) => ({ kind: 'address', input: line, query: line })),
         ...cleanList(input && input.points).map((line) => ({ kind: 'point', input: line, query: normalizePoint(line) })),
@@ -165,15 +200,19 @@ export async function run({ input, secret, freePlan, charge, chargeableLookups, 
     for (const kind of ['address', 'point']) {
         const items = work.filter((item) => item.kind === kind && item.query !== null);
         for (const call of batches(items.map((item) => item.query))) {
-            const affordable = Math.floor(chargeableLookups() / perItem);
+            const affordable = Math.floor(chargeableLookups() / perItem(kind));
             if (affordable < 1) {
                 stopped = 'The run reached the maximum cost you set for it; the rest was not looked up.';
                 break;
             }
             const batch = call.slice(0, affordable);
-            const { answers, lookups: counted } = await lookUp({ kind, items: batch, extraColumns, secret, fetchImpl, base, sleep });
+            const { answers, lookups: counted } = await lookUp({ kind, items: batch, extraColumns, clean, secret, fetchImpl, base, sleep });
             const done = items.splice(0, batch.length);
-            await pushData(done.map((item, i) => toRow(kind, item.input, answers[i])));
+            const pushed = done.map((item, i) => toRow(kind, item.input, answers[i]));
+            if (clean && kind === 'address') {
+                markRepeats(pushed, seen);
+            }
+            await pushData(pushed);
             rows += done.length;
             lookups += counted;
             if (counted > 0) {

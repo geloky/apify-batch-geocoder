@@ -5,7 +5,7 @@
         "overview": {
             "title": "Results",
             "transformation": {
-                "fields": ["input", "kind", "found", "address", "latitude", "longitude", "match_level", "type", "distance", "plus_code", "timezone", "utc_offset", "dst", "county", "county_fips", "tract", "block_group", "district", "error"]
+                "fields": ["input", "kind", "found", "address", "latitude", "longitude", "match_level", "type", "distance", "plus_code", "timezone", "utc_offset", "dst", "county", "county_fips", "tract", "block_group", "district", "clean_address", "street", "unit", "city", "state", "zip", "zip4", "country", "country_code", "status", "notes", "duplicate_of", "error"]
             },
             "display": {
                 "component": "table",
@@ -28,6 +28,18 @@
                     "tract": { "label": "Census tract", "format": "text" },
                     "block_group": { "label": "Block group", "format": "text" },
                     "district": { "label": "Congressional district", "format": "text" },
+                    "clean_address": { "label": "Clean address", "format": "text" },
+                    "street": { "label": "Street", "format": "text" },
+                    "unit": { "label": "Unit", "format": "text" },
+                    "city": { "label": "City", "format": "text" },
+                    "state": { "label": "State / region", "format": "text" },
+                    "zip": { "label": "ZIP / postcode", "format": "text" },
+                    "zip4": { "label": "ZIP+4", "format": "text" },
+                    "country": { "label": "Country", "format": "text" },
+                    "country_code": { "label": "Country code", "format": "text" },
+                    "status": { "label": "Status", "format": "text" },
+                    "notes": { "label": "Notes", "format": "text" },
+                    "duplicate_of": { "label": "Duplicate of", "format": "text" },
                     "error": { "label": "Error", "format": "text" }
                 }
             }
@@ -121,6 +133,33 @@
                     "timezone": { "label": "Time zone", "format": "text" },
                     "utc_offset": { "label": "UTC offset", "format": "text" },
                     "dst": { "label": "Daylight saving time", "format": "text" },
+                    "latitude": { "label": "Latitude", "format": "number" },
+                    "longitude": { "label": "Longitude", "format": "number" }
+                }
+            }
+        },
+        "clean_addresses": {
+            "title": "Clean addresses",
+            "transformation": {
+                "fields": ["input", "found", "clean_address", "street", "unit", "city", "state", "zip", "zip4", "country", "country_code", "status", "notes", "duplicate_of", "latitude", "longitude"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "clean_address": { "label": "Clean address", "format": "text" },
+                    "street": { "label": "Street", "format": "text" },
+                    "unit": { "label": "Unit", "format": "text" },
+                    "city": { "label": "City", "format": "text" },
+                    "state": { "label": "State / region", "format": "text" },
+                    "zip": { "label": "ZIP / postcode", "format": "text" },
+                    "zip4": { "label": "ZIP+4", "format": "text" },
+                    "country": { "label": "Country", "format": "text" },
+                    "country_code": { "label": "Country code", "format": "text" },
+                    "status": { "label": "Status", "format": "text" },
+                    "notes": { "label": "Notes", "format": "text" },
+                    "duplicate_of": { "label": "Duplicate of", "format": "text" },
                     "latitude": { "label": "Latitude", "format": "number" },
                     "longitude": { "label": "Longitude", "format": "number" }
                 }
