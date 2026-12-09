@@ -28,6 +28,12 @@
             "type": "boolean",
             "description": "Return each address in one spelling too: split into street, unit, city, state, ZIP code and country, with the ZIP code filled in when missing and corrected when wrong, ZIP+4 in the US, a status (OK, Check or Not found), notes on what changed, and duplicate_of for repeats however they were typed. Cleaning from map data, not USPS CASS certification. Each address then counts as 2 lookups, 3 with extra columns too; placeholders such as n/a count nothing. Points are not cleaned.",
             "default": false
+        },
+        "demographics": {
+            "title": "US demographics",
+            "type": "boolean",
+            "description": "Add the US Census Bureau's figures for the neighbourhood of each address or point (its census block group, or its tract where the block group has none): population, households, median age, median household income with its margin of error, the share earning $100,000+, median home value with its margin, median gross rent, homeowners, bachelor's degree or higher, unemployment and poverty. American Community Survey 5-year estimates. US only. Each address or point that gets figures counts 1 lookup more; the others count nothing more.",
+            "default": false
         }
     }
 }

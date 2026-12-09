@@ -22,6 +22,9 @@ function fakeApi({ status = [], notFound = [], keys = {} } = {}) {
             return { ok: false, status: code, headers: new Headers(), json: async () => ({}) };
         }
         const extras = parsed.searchParams.get('fields') === 'all';
+        // US demographics: figures for an item whose text holds "US", a note for the others, 1 lookup more with figures
+        const demographics = parsed.searchParams.get('demographics') === '1';
+        calls[calls.length - 1].demographics = demographics;
         let lookups = 0;
         const answers = list.map((item) => {
             if (clean && PLACEHOLDERS.includes(item)) {
@@ -31,6 +34,12 @@ function fakeApi({ status = [], notFound = [], keys = {} } = {}) {
             const answer = notFound.includes(item)
                 ? { address: '', latitude: '', longitude: '' }
                 : { address: `Found: ${item}`, latitude: 1.5, longitude: 2.5, ...(extras ? { timezone: 'UTC', match_level: 'building' } : {}) };
+            if (demographics && !notFound.includes(item)) {
+                const us = item.includes('US');
+                answer.demographics = us ? { area: 'block group', geoid: '530330047011', years: '2020-2024', population: 1188, income_median: 169646, from_tract: [] }
+                    : { area: null, note: 'Outside the US' };
+                lookups += us ? 1 : 0;
+            }
             if (clean) {
                 Object.assign(answer, { clean_address: `Clean ${item}`, street: `Street ${item}`, unit: '', city: 'Chicago', status: 'OK', notes: '',
                     dup_key: keys[item] ?? `a:${item.toLowerCase().replace(/[^a-z0-9]/g, '')}`, duplicate_of: 7 });
@@ -107,6 +116,24 @@ test('extra columns count 2 lookups each', async () => {
     assert.equal(result.lookups, 6);
     assert.ok(h.api.calls[0].extras);
     assert.equal(h.pushed[0].timezone, 'UTC');
+});
+
+test('US demographics: 1 lookup more for each place with figures, the object as the API gives it', async () => {
+    const h = harness({ input: { addresses: ['A, US', 'B, Canada'], points: ['47.67,-122.38 US'.replace(' US', '')], demographics: true } });
+    const result = await h.promise;
+    assert.ok(h.api.calls.every((c) => c.demographics));
+    assert.equal(result.lookups, 3 + 1, 'three places, one of them with figures');
+    assert.deepEqual(h.charges.reduce((a, b) => a + b, 0), 4);
+    const us = h.pushed.find((r) => r.input === 'A, US');
+    assert.deepEqual([us.demographics.area, us.demographics.population], ['block group', 1188]);
+    assert.deepEqual(h.pushed.find((r) => r.input === 'B, Canada').demographics, { area: null, note: 'Outside the US' });
+});
+
+test('US demographics: the spending limit counts the most a place can cost', async () => {
+    const h = harness({ input: { addresses: ['A, US', 'B, US', 'C, US'], demographics: true }, limit: 4 });
+    const result = await h.promise;
+    assert.equal(result.rows, 2, 'two places at 2 lookups each fit a limit of 4');
+    assert.match(result.stopped, /maximum cost/);
 });
 
 test('the free plan looks up 100 a run', async () => {

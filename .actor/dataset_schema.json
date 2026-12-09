@@ -44,6 +44,38 @@
                 }
             }
         },
+        "demographics": {
+            "title": "US demographics",
+            "transformation": {
+                "fields": ["input", "found", "address", "demographics.area", "demographics.geoid", "demographics.population", "demographics.households", "demographics.age_median", "demographics.income_median", "demographics.income_median_moe", "demographics.income_100k_share", "demographics.home_value_median", "demographics.home_value_median_moe", "demographics.rent_median", "demographics.homeowners_share", "demographics.college_share", "demographics.unemployment_rate", "demographics.poverty_share", "demographics.from_tract", "demographics.note"],
+                "flatten": ["demographics"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": { "label": "Input", "format": "text" },
+                    "found": { "label": "Found", "format": "boolean" },
+                    "address": { "label": "Address", "format": "text" },
+                    "demographics.area": { "label": "Area", "format": "text" },
+                    "demographics.geoid": { "label": "Block group or tract", "format": "text" },
+                    "demographics.population": { "label": "Population", "format": "number" },
+                    "demographics.households": { "label": "Households", "format": "number" },
+                    "demographics.age_median": { "label": "Median age", "format": "number" },
+                    "demographics.income_median": { "label": "Median household income", "format": "number" },
+                    "demographics.income_median_moe": { "label": "Income ±", "format": "number" },
+                    "demographics.income_100k_share": { "label": "Earning $100,000+ (%)", "format": "number" },
+                    "demographics.home_value_median": { "label": "Median home value", "format": "number" },
+                    "demographics.home_value_median_moe": { "label": "Home value ±", "format": "number" },
+                    "demographics.rent_median": { "label": "Median gross rent", "format": "number" },
+                    "demographics.homeowners_share": { "label": "Homeowners (%)", "format": "number" },
+                    "demographics.college_share": { "label": "Bachelor's or higher (%)", "format": "number" },
+                    "demographics.unemployment_rate": { "label": "Unemployment rate (%)", "format": "number" },
+                    "demographics.poverty_share": { "label": "Below the poverty line (%)", "format": "number" },
+                    "demographics.from_tract": { "label": "From the tract", "format": "array" },
+                    "demographics.note": { "label": "Note", "format": "text" }
+                }
+            }
+        },
         "coordinates": {
             "title": "Coordinates",
             "transformation": {

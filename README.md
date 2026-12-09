@@ -39,6 +39,20 @@ Turn on **Clean addresses** to get each address in one spelling too, anywhere in
 It is cleaning and standardization from map data, not USPS CASS certification: it can't promise delivery or postal
 discounts. Points aren't cleaned.
 
+Turn on **US demographics** to add the US Census Bureau's figures for the neighbourhood of each US address or point, its
+census block group (a few streets, usually 600 to 3,000 people), from the American Community Survey 5-year estimates.
+They come in one `demographics` object:
+
+- `area` (`block group`, or `tract` when only the tract is known), `geoid` and the survey `years`
+- `population`, `households`, `persons_per_household`, `age_median`
+- `income_median` and its margin of error `income_median_moe`, `income_100k_share` (% of households earning $100,000+)
+- `home_value_median` and `home_value_median_moe`, `rent_median`, `homeowners_share`
+- `college_share` (bachelor's degree or higher), `unemployment_rate`, `poverty_share`
+- `from_tract`: the figures taken from the tract, where the block group has none
+
+Outside the US, or for a place found only to its ZIP code or city, `area` is null and a `note` says why. The figures
+describe a neighbourhood, never one household. The dataset's **US demographics** view shows them as columns.
+
 ## Input
 
 ```json
@@ -113,7 +127,8 @@ The dataset's **Clean addresses** view shows just these columns.
 
 **$1.25 per 1,000 lookups**, and $0.00005 each time a run starts. Each address or point is one lookup; with Extra
 columns it counts two. With Clean addresses an address counts two too, $2.50 per 1,000 addresses, and three with
-Extra columns as well; empty lines and placeholders such as n/a count nothing. A line under Points that isn't
+Extra columns as well; empty lines and placeholders such as n/a count nothing. With US demographics, each address or
+point that gets figures counts one more; the others count nothing more. A line under Points that isn't
 latitude,longitude is skipped and costs nothing.
 
 Set a maximum cost per run in Apify, and the run stops before it. On Apify's free plan, a run looks up the first 100

@@ -69,12 +69,13 @@ export class GelokyError extends Error {}
  * @param {string[]} o.items at most BATCH_LIMIT
  * @param {boolean} o.extraColumns time zone, and in the US county, census tract, block group and district
  * @param {boolean} [o.clean] addresses cleaned too (points never are)
+ * @param {boolean} [o.demographics] US demographics: the Census figures of each place's block group
  * @param {string} o.secret the Actor's GELOKY_APIFY_SECRET
  * @returns {Promise<{answers: object[], lookups: number}>} one answer per item, in order, and what was counted
  */
-export async function lookUp({ kind, items, extraColumns, clean = false, secret, fetchImpl = fetch, base = API_BASE, sleep = wait, tries = 4 }) {
+export async function lookUp({ kind, items, extraColumns, clean = false, demographics = false, secret, fetchImpl = fetch, base = API_BASE, sleep = wait, tries = 4 }) {
     const [endpoint, param] = kind === 'point' ? ['reverse-geocode-batch', 'coordinates'] : ['geocode-batch', 'addresses'];
-    const url = `${base}/${endpoint}?${param}=${encodeURIComponent(JSON.stringify(items))}&format=geloky${extraColumns ? '&fields=all' : ''}${clean && kind === 'address' ? '&clean=1' : ''}`;
+    const url = `${base}/${endpoint}?${param}=${encodeURIComponent(JSON.stringify(items))}&format=geloky${extraColumns ? '&fields=all' : ''}${clean && kind === 'address' ? '&clean=1' : ''}${demographics ? '&demographics=1' : ''}`;
     let problem = '';
     for (let attempt = 1; attempt <= tries; attempt++) {
         let response;
@@ -156,7 +157,7 @@ export function markRepeats(rows, seen) {
  * The whole run.
  *
  * @param {object} o
- * @param {object} o.input the Actor's input: addresses, points, extraColumns, cleanAddresses
+ * @param {object} o.input the Actor's input: addresses, points, extraColumns, cleanAddresses, demographics
  * @param {string} o.secret GELOKY_APIFY_SECRET
  * @param {boolean} o.freePlan the user is on Apify's free plan
  * @param {(count: number) => Promise<{eventChargeLimitReached: boolean}>} o.charge charges `count` lookups
@@ -168,8 +169,10 @@ export function markRepeats(rows, seen) {
 export async function run({ input, secret, freePlan, charge, chargeableLookups, pushData, log, fetchImpl = fetch, base = API_BASE, sleep = wait }) {
     const extraColumns = Boolean(input && input.extraColumns);
     const clean = Boolean(input && input.cleanAddresses);
+    // US demographics count 1 more only for a place that gets figures (the API's X-Geloky-Lookups says how many)
+    const demographics = Boolean(input && input.demographics);
     // the most an item can count: a placeholder cleaned counts nothing, so this never lets a run pass its limit
-    const perItem = (kind) => 1 + (extraColumns ? 1 : 0) + (clean && kind === 'address' ? 1 : 0);
+    const perItem = (kind) => 1 + (extraColumns ? 1 : 0) + (clean && kind === 'address' ? 1 : 0) + (demographics ? 1 : 0);
     const seen = new Map();
     let work = [
         ...cleanList(input && input.addresses).map((line) => ({ kind: 'address', input: line, query: line })),
@@ -206,7 +209,7 @@ export async function run({ input, secret, freePlan, charge, chargeableLookups, 
                 break;
             }
             const batch = call.slice(0, affordable);
-            const { answers, lookups: counted } = await lookUp({ kind, items: batch, extraColumns, clean, secret, fetchImpl, base, sleep });
+            const { answers, lookups: counted } = await lookUp({ kind, items: batch, extraColumns, clean, demographics, secret, fetchImpl, base, sleep });
             const done = items.splice(0, batch.length);
             const pushed = done.map((item, i) => toRow(kind, item.input, answers[i]));
             if (clean && kind === 'address') {
